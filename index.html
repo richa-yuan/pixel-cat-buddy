@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8-Bit Pixel Cat 🐱</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Courier New', monospace;
+    color: #e8dcc8;
+    overflow: hidden;
+  }
+
+  .container {
+    position: relative;
+    width: 480px;
+    height: 520px;
+    background: #16213e;
+    border: 2px solid #0f3460;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 14px;
+    color: #e94560;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .mood-label {
+    font-size: 12px;
+    color: #9a9890;
+    margin-bottom: 4px;
+    min-height: 18px;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(180deg, #16213e 0%, #1a1a2e 100%);
+    border-radius: 4px;
+  }
+
+  /* Floor line */
+  .stage::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: #0f3460;
+  }
+
+  /* Starfield background */
+  .stage::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 30% 40%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 50% 15%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 70% 35%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 85% 10%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 20% 60%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 60% 55%, #4a5568 50%, transparent 50%),
+      radial-gradient(1px 1px at 90% 50%, #4a5568 50%, transparent 50%);
+    opacity: 0.4;
+  }
+
+  .caption {
+    font-size: 11px;
+    color: #7a7870;
+    margin-top: 8px;
+    min-height: 30px;
+    text-align: center;
+    max-width: 400px;
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+    max-width: 460px;
+  }
+
+  .controls button {
+    background: #0f3460;
+    color: #e8dcc8;
+    border: 1px solid #16213e;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+
+  .controls button:hover { background: #1a4a7a; }
+  .controls button.active { background: #e94560; border-color: #e94560; }
+
+  /* ====== PIXEL CAT SVG ====== */
+  .cat-wrap {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    z-index: 2;
+  }
+
+  .cat-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ====== ANIMATIONS ====== */
+  .cat-svg g { transform-box: fill-box; }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  @keyframes tail-wag {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(15deg); }
+    75% { transform: rotate(-15deg); }
+  }
+
+  @keyframes ear-twitch {
+    0%, 90%, 100% { transform: rotate(0deg); }
+    93% { transform: rotate(-8deg); }
+    96% { transform: rotate(5deg); }
+  }
+
+  @keyframes think-sway {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(-4px) rotate(-5deg); }
+  }
+
+  @keyframes purr {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  @keyframes work-bounce {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+    60% { transform: translateY(0); }
+  }
+
+  @keyframes work-lean {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(8deg); }
+  }
+
+  @keyframes sleep-breathe {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.06); }
+  }
+
+  @keyframes zzz {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(12px, -16px) scale(1); }
+  }
+
+  @keyframes jump {
+    0%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-12px); }
+  }
+
+  @keyframes dizzy-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes dizzy-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+  }
+
+  @keyframes star {
+    0% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0; transform: scale(0); }
+  }
+
+  @keyframes confetti {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
+  }
+
+  @keyframes paw-wave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-25deg); }
+    75% { transform: rotate(25deg); }
+  }
+
+  @keyframes eye-look {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-2px); }
+    70% { transform: translateX(2px); }
+  }
+
+  @keyframes tail-swing {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(4px) rotate(10deg); }
+  }
+
+  @keyframes blush {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.6; }
+  }
+
+  @keyframes purr-vibrate {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-0.5px); }
+    75% { transform: translateX(0.5px); }
+  }
+
+  @keyframes typing {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  @keyframes cursor-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  @keyframes magnify {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(3px, 1px); }
+  }
+
+  @keyframes coffee-sip {
+    0%, 30%, 80%, 100% { transform: translate(0, 0); }
+    45%, 65% { transform: translate(-6px, 2px); }
+  }
+
+  @keyframes steam {
+    0% { transform: translateY(0); opacity: 0; }
+    30% { opacity: 0.7; }
+    100% { transform: translateY(-8px); opacity: 0; }
+  }
+
+  @keyframes squash {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.15, 0.7); }
+  }
+
+  @keyframes night-owl {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  /* ====== MOOD CLASSES ====== */
+  .mood-idle .cat-body { animation: bob 2.5s ease-in-out infinite; }
+  .mood-idle .cat-eyes { animation: blink 5s infinite; transform-origin: 50% 50%; }
+  .mood-idle .cat-tail { animation: tail-wag 3s ease-in-out infinite; transform-origin: 10% 90%; }
+  .mood-idle .cat-ear-l { animation: ear-twitch 8s infinite; transform-origin: 50% 100%; }
+  .mood-idle .cat-ear-r { animation: ear-twitch 8s infinite 2s; transform-origin: 50% 100%; }
+
+  .mood-think .cat-body { animation: think-sway 3s ease-in-out infinite; transform-origin: 50% 100%; }
+  .mood-think .cat-eyes { animation: eye-look 2.5s ease-in-out infinite; }
+  .mood-think .cat-tail { animation: tail-swing 2s ease-in-out infinite; transform-origin: 10% 90%; }
+
+  .mood-purr .cat-body { animation: purr 0.3s ease-in-out infinite, purr-vibrate 0.15s linear infinite; }
+  .mood-purr .cat-blush { animation: blush 1.5s ease-in-out infinite; }
+  .mood-purr .cat-eyes { animation: blink 3s infinite; transform-origin: 50% 50%; }
+  .mood-purr .cat-tail { animation: tail-wag 1.5s ease-in-out infinite; transform-origin: 10% 90%; }
+
+  .mood-work .cat-body { animation: work-bounce 1.2s ease-in-out infinite; }
+  .mood-work .cat-paw { animation: typing 0.3s ease-in-out infinite; }
+  .mood-work .cat-eyes { transform: translateX(-2px); }
+
+  .mood-sleep .cat-body { animation: sleep-breathe 4s ease-in-out infinite; opacity: 0.6; }
+  .mood-sleep .cat-eyes { transform: scaleY(0.1); }
+  .mood-sleep .zzz { animation: zzz 3s ease-out infinite; }
+  .mood-sleep .zzz:nth-child(2) { animation-delay: 1s; }
+  .mood-sleep .zzz:nth-child(3) { animation-delay: 2s; }
+
+  .mood-done .cat-body { animation: jump 0.8s cubic-bezier(.3,.7,.4,1) 3; }
+  .mood-done .cat-paw { animation: paw-wave 0.6s ease-in-out infinite; transform-origin: 50% 0; }
+
+  .mood-error .cat-body { animation: work-bounce 0.4s ease-in-out infinite; }
+  .mood-error .cat-eyes { animation: blink 0.5s infinite; transform-origin: 50% 50%; }
+  .mood-error .cat-ear-l { transform: rotate(-15deg); }
+  .mood-error .cat-ear-r { transform: rotate(15deg); }
+
+  .mood-dizzy .cat-body { animation: dizzy-wobble 1.5s ease-in-out infinite; transform-origin: 50% 100%; }
+  .mood-dizzy .cat-eyes { animation: dizzy-spin 1.2s linear infinite; transform-origin: 50% 50%; }
+  .mood-dizzy .star { animation: star 1.2s ease-out infinite; }
+  .mood-dizzy .star:nth-child(2) { animation-delay: 0.4s; }
+  .mood-dizzy .star:nth-child(3) { animation-delay: 0.8s; }
+
+  .mood-celebrate .cat-body { animation: jump 0.8s cubic-bezier(.3,.7,.4,1) 4; }
+  .mood-celebrate .cat-paw { animation: paw-wave 0.4s ease-in-out infinite; transform-origin: 50% 0; }
+  .mood-celebrate .confetti { animation: confetti 2s ease-out infinite; }
+  .mood-celebrate .confetti:nth-child(2) { animation-delay: 0.3s; }
+  .mood-celebrate .confetti:nth-child(3) { animation-delay: 0.6s; }
+  .mood-celebrate .confetti:nth-child(4) { animation-delay: 0.9s; }
+  .mood-celebrate .confetti:nth-child(5) { animation-delay: 1.2s; }
+
+  .mood-read .cat-body { animation: bob 3s ease-in-out infinite; }
+  .mood-read .cat-eyes { animation: eye-look 1.8s ease-in-out infinite; }
+  .mood-read .cat-magnify { animation: magnify 2s ease-in-out infinite; }
+
+  .mood-coffee .cat-body { animation: bob 3s ease-in-out infinite; }
+  .mood-coffee .cat-paw { animation: coffee-sip 3s ease-in-out infinite; }
+  .mood-coffee .cat-steam { animation: steam 2s ease-out infinite; }
+
+  .mood-squish .cat-body { animation: squash 1.5s ease-in-out infinite; transform-origin: 50% 100%; }
+
+  .mood-night .cat-body { animation: night-owl 4s ease-in-out infinite; opacity: 0.7; }
+  .mood-night .cat-eyes { animation: blink 4s infinite; transform-origin: 50% 50%; }
+
+  .mood-hungry .cat-body { animation: bob 2s ease-in-out infinite; }
+  .mood-hungry .cat-mouth { animation: paw-wave 0.8s ease-in-out infinite; transform-origin: 50% 0; }
+  .mood-hungry .cat-tail { animation: tail-wag 1.5s ease-in-out infinite; transform-origin: 10% 90%; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="title">🐱 PIXEL CAT BUDDY</div>
+  <div class="mood-label" id="moodLabel">idle</div>
+
+  <div class="stage" id="stage">
+    <div class="cat-wrap" id="catWrap">
+      <svg class="cat-svg" viewBox="0 0 40 40" id="catSvg">
+        <!-- ZZZ for sleep -->
+        <g class="zzz" style="opacity:0">
+          <rect x="32" y="4" width="2" height="2" fill="#9a9890"/>
+          <rect x="34" y="2" width="2" height="2" fill="#9a9890"/>
+          <rect x="36" y="0" width="2" height="2" fill="#9a9890"/>
+        </g>
+        <g class="zzz" style="opacity:0">
+          <rect x="34" y="8" width="2" height="2" fill="#9a9890"/>
+          <rect x="36" y="6" width="2" height="2" fill="#9a9890"/>
+          <rect x="38" y="4" width="2" height="2" fill="#9a9890"/>
+        </g>
+        <g class="zzz" style="opacity:0">
+          <rect x="36" y="12" width="2" height="2" fill="#9a9890"/>
+          <rect x="38" y="10" width="2" height="2" fill="#9a9890"/>
+          <rect x="34" y="14" width="2" height="2" fill="#9a9890"/>
+        </g>
+
+        <!-- Stars for dizzy -->
+        <g class="star" style="opacity:0">
+          <rect x="6" y="4" width="2" height="2" fill="#f5c542"/>
+          <rect x="4" y="6" width="2" height="2" fill="#f5c542"/>
+          <rect x="8" y="6" width="2" height="2" fill="#f5c542"/>
+          <rect x="6" y="8" width="2" height="2" fill="#f5c542"/>
+        </g>
+        <g class="star" style="opacity:0">
+          <rect x="32" y="4" width="2" height="2" fill="#f5c542"/>
+          <rect x="30" y="6" width="2" height="2" fill="#f5c542"/>
+          <rect x="34" y="6" width="2" height="2" fill="#f5c542"/>
+          <rect x="32" y="8" width="2" height="2" fill="#f5c542"/>
+        </g>
+        <g class="star" style="opacity:0">
+          <rect x="18" y="0" width="2" height="2" fill="#f5c542"/>
+          <rect x="16" y="2" width="2" height="2" fill="#f5c542"/>
+          <rect x="20" y="2" width="2" height="2" fill="#f5c542"/>
+          <rect x="18" y="4" width="2" height="2" fill="#f5c542"/>
+        </g>
+
+        <!-- Confetti for celebrate -->
+        <g class="confetti" style="opacity:0">
+          <rect x="4" y="2" width="2" height="2" fill="#e94560"/>
+        </g>
+        <g class="confetti" style="opacity:0">
+          <rect x="34" y="2" width="2" height="2" fill="#378add"/>
+        </g>
+        <g class="confetti" style="opacity:0">
+          <rect x="18" y="0" width="2" height="2" fill="#1d9e75"/>
+        </g>
+        <g class="confetti" style="opacity:0">
+          <rect x="10" y="4" width="2" height="2" fill="#f5c542"/>
+        </g>
+        <g class="confetti" style="opacity:0">
+          <rect x="28" y="4" width="2" height="2" fill="#d4537e"/>
+        </g>
+
+        <!-- Coffee steam -->
+        <g class="cat-steam" style="opacity:0">
+          <rect x="30" y="18" width="1" height="2" fill="#b4b2a9"/>
+          <rect x="32" y="16" width="1" height="2" fill="#b4b2a9"/>
+        </g>
+
+        <!-- Magnifying glass for read -->
+        <g class="cat-magnify" style="opacity:0">
+          <rect x="28" y="16" width="6" height="6" fill="none" stroke="#8e929a" stroke-width="1"/>
+          <rect x="29" y="17" width="4" height="4" fill="rgba(169,214,245,.4)"/>
+          <rect x="33" y="22" width="2" height="4" fill="#7a4a26"/>
+        </g>
+
+        <!-- Cat body group -->
+        <g class="cat-body">
+          <!-- Tail -->
+          <g class="cat-tail">
+            <rect x="1" y="32" width="3" height="2" fill="#f5a623"/>
+            <rect x="0" y="29" width="3" height="3" fill="#f5a623"/>
+            <rect x="1" y="26" width="2" height="3" fill="#f5a623"/>
+            <rect x="2" y="24" width="2" height="2" fill="#f5a623"/>
+            <!-- Tail tip -->
+            <rect x="3" y="23" width="2" height="1" fill="#e8a020"/>
+          </g>
+
+          <!-- Back legs -->
+          <rect x="8" y="34" width="4" height="4" fill="#f5a623"/>
+          <rect x="24" y="34" width="4" height="4" fill="#f5a623"/>
+          <!-- Paw pads -->
+          <rect x="8" y="36" width="4" height="2" fill="#e8a020"/>
+          <rect x="24" y="36" width="4" height="2" fill="#e8a020"/>
+
+          <!-- Body -->
+          <rect x="8" y="22" width="20" height="14" fill="#f5a623"/>
+          <!-- Belly -->
+          <rect x="12" y="26" width="12" height="8" fill="#fce4b8"/>
+
+          <!-- Front legs / paws -->
+          <g class="cat-paw">
+            <rect x="6" y="28" width="4" height="8" fill="#f5a623"/>
+            <rect x="6" y="34" width="4" height="2" fill="#e8a020"/>
+          </g>
+          <rect x="26" y="28" width="4" height="8" fill="#f5a623"/>
+          <rect x="26" y="34" width="4" height="2" fill="#e8a020"/>
+
+          <!-- Head -->
+          <rect x="10" y="8" width="16" height="14" fill="#f5a623"/>
+
+          <!-- Ears -->
+          <g class="cat-ear-l">
+            <rect x="10" y="4" width="4" height="6" fill="#f5a623"/>
+            <rect x="11" y="5" width="2" height="3" fill="#ffb6c1"/>
+          </g>
+          <g class="cat-ear-r">
+            <rect x="22" y="4" width="4" height="6" fill="#f5a623"/>
+            <rect x="23" y="5" width="2" height="3" fill="#ffb6c1"/>
+          </g>
+
+          <!-- Face markings -->
+          <rect x="12" y="10" width="4" height="2" fill="#e8a020"/>
+          <rect x="20" y="10" width="4" height="2" fill="#e8a020"/>
+
+          <!-- Eyes -->
+          <g class="cat-eyes">
+            <rect x="13" y="13" width="3" height="3" fill="#1f1e1d"/>
+            <rect x="20" y="13" width="3" height="3" fill="#1f1e1d"/>
+            <!-- Eye shine -->
+            <rect x="13" y="13" width="1" height="1" fill="#fff"/>
+            <rect x="20" y="13" width="1" height="1" fill="#fff"/>
+          </g>
+
+          <!-- Nose -->
+          <rect x="17" y="16" width="2" height="2" fill="#ffb6c1"/>
+
+          <!-- Mouth -->
+          <g class="cat-mouth" style="opacity:0">
+            <rect x="16" y="18" width="4" height="1" fill="#1f1e1d"/>
+            <rect x="17" y="19" width="2" height="1" fill="#1f1e1d"/>
+          </g>
+
+          <!-- Whiskers -->
+          <rect x="8" y="15" width="4" height="1" fill="#8e929a"/>
+          <rect x="8" y="17" width="4" height="1" fill="#8e929a"/>
+          <rect x="24" y="15" width="4" height="1" fill="#8e929a"/>
+          <rect x="24" y="17" width="4" height="1" fill="#8e929a"/>
+
+          <!-- Blush (for purr/happy) -->
+          <g class="cat-blush" style="opacity:0">
+            <rect x="10" y="16" width="3" height="2" fill="#ffb6c1"/>
+            <rect x="23" y="16" width="3" height="2" fill="#ffb6c1"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="caption" id="caption">The cat is resting. It will wake up when you need it.</div>
+
+  <div class="controls" id="controls">
+    <button data-mood="idle" class="active">😴 Idle</button>
+    <button data-mood="think">🤔 Think</button>
+    <button data-mood="purr">😻 Purr</button>
+    <button data-mood="work">💻 Work</button>
+    <button data-mood="read">📖 Read</button>
+    <button data-mood="sleep">😴 Sleep</button>
+    <button data-mood="done">🎉 Done</button>
+    <button data-mood="error">❌ Error</button>
+    <button data-mood="dizzy">💫 Dizzy</button>
+    <button data-mood="celebrate">🎊 Celebrate</button>
+    <button data-mood="coffee">☕ Coffee</button>
+    <button data-mood="squish">🫠 Squish</button>
+    <button data-mood="night">🌙 Night</button>
+    <button data-mood="hungry">🍽️ Hungry</button>
+  </div>
+</div>
+
+<script>
+const MOODS = {
+  idle: {
+    label: 'idle',
+    caption: 'The cat is resting. It will wake up when you need it.',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  think: {
+    label: 'thinking...',
+    caption: 'Hmm, let me think about this. *tilts head*',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  purr: {
+    label: 'purring~',
+    caption: '*purrrrrrrr* The cat is very happy.',
+    show: ['.cat-blush'],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.zzz', '.star', '.confetti']
+  },
+  work: {
+    label: 'working...',
+    caption: 'The cat is typing. *focus intensifies*',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  read: {
+    label: 'reading...',
+    caption: 'The cat is reading a book. *magnifying glass ready*',
+    show: ['.cat-magnify'],
+    hide: ['.cat-steam', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  sleep: {
+    label: 'sleeping...',
+    caption: 'Zzz... the cat is dreaming of fish.',
+    show: ['.zzz'],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.star', '.confetti']
+  },
+  done: {
+    label: 'done!',
+    caption: 'The cat finished the task! *waves paw*',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  error: {
+    label: 'error!',
+    caption: 'Something went wrong. *ears droop*',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  dizzy: {
+    label: 'dizzy!',
+    caption: 'Too many errors! *stumbles around*',
+    show: ['.star'],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.confetti']
+  },
+  celebrate: {
+    label: 'celebrating!',
+    caption: 'Everything passed! *confetti everywhere*',
+    show: ['.confetti'],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star']
+  },
+  coffee: {
+    label: 'coffee break',
+    caption: 'The cat needs coffee. *sips slowly*',
+    show: ['.cat-steam'],
+    hide: ['.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  squish: {
+    label: 'squished!',
+    caption: 'The cat is squished. *flatten mode*',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  night: {
+    label: 'night owl',
+    caption: 'The cat is awake at 3am. *night vision active*',
+    show: [],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti']
+  },
+  hungry: {
+    label: 'hungry!',
+    caption: 'The cat wants treats. *meows loudly*',
+    show: ['.cat-mouth'],
+    hide: ['.cat-steam', '.cat-magnify', '.cat-blush', '.zzz', '.star', '.confetti']
+  }
+};
+
+let currentMood = 'idle';
+
+function setMood(mood) {
+  if (!MOODS[mood]) return;
+  currentMood = mood;
+
+  const stage = document.getElementById('stage');
+  const catWrap = document.getElementById('catWrap');
+  const label = document.getElementById('moodLabel');
+  const caption = document.getElementById('caption');
+  const svg = document.getElementById('catSvg');
+
+  // Remove old mood class
+  stage.className = 'stage';
+  svg.className = 'cat-svg';
+
+  // Add new mood class
+  stage.classList.add('mood-' + mood);
+  svg.classList.add('mood-' + mood);
+
+  // Show/hide elements
+  const m = MOODS[mood];
+  const allHide = ['.cat-steam', '.cat-magnify', '.cat-mouth', '.cat-blush', '.zzz', '.star', '.confetti'];
+
+  allHide.forEach(sel => {
+    svg.querySelectorAll(sel).forEach(el => { el.style.opacity = '0'; el.style.animation = 'none'; });
+  });
+
+  m.show.forEach(sel => {
+    svg.querySelectorAll(sel).forEach(el => { el.style.opacity = '1'; el.style.animation = ''; });
+  });
+
+  label.textContent = m.label;
+  caption.textContent = m.caption;
+
+  // Update button states
+  document.querySelectorAll('.controls button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mood === mood);
+  });
+}
+
+// Button clicks
+document.getElementById('controls').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (btn && btn.dataset.mood) {
+    userSelected = true;
+    setMood(btn.dataset.mood);
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  const keyMap = {
+    '1': 'idle', '2': 'think', '3': 'purr', '4': 'work', '5': 'read',
+    '6': 'sleep', '7': 'done', '8': 'error', '9': 'dizzy', '0': 'celebrate',
+    'q': 'coffee', 'w': 'squish', 'e': 'night', 'r': 'hungry'
+  };
+  if (keyMap[e.key]) setMood(keyMap[e.key]);
+});
+
+// Auto-cycle for demo (only when user hasn't manually selected)
+let autoIdx = 0;
+let autoTimer = null;
+let userSelected = false;
+const autoMoods = ['idle', 'think', 'work', 'purr', 'done', 'idle', 'coffee', 'sleep'];
+
+function startAuto() {
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = setInterval(() => {
+    if (!userSelected) {
+      autoIdx = (autoIdx + 1) % autoMoods.length;
+      setMood(autoMoods[autoIdx]);
+    }
+  }, 8000);
+}
+
+// Theme toggle
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.style.background = isDark ? '#1a1a2e' : '#f0ead6';
+  document.querySelector('.container').style.background = isDark ? '#16213e' : '#fff';
+  document.querySelector('.container').style.borderColor = isDark ? '#0f3460' : '#c8a165';
+  document.querySelector('.title').style.color = isDark ? '#e94560' : '#d4537e';
+  document.querySelector('.mood-label').style.color = isDark ? '#9a9890' : '#7a4a26';
+  document.querySelector('.caption').style.color = isDark ? '#7a7870' : '#5a4a3a';
+  document.querySelectorAll('.controls button').forEach(btn => {
+    btn.style.background = isDark ? '#0f3460' : '#e8dcc8';
+    btn.style.color = isDark ? '#e8dcc8' : '#5a4a3a';
+    btn.style.borderColor = isDark ? '#16213e' : '#c8a165';
+  });
+  document.querySelector('.controls button.active').style.background = '#e94560';
+  document.querySelector('.controls button.active').style.borderColor = '#e94560';
+  document.querySelector('.controls button.active').style.color = '#fff';
+  document.getElementById('themeBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+}
+
+// Theme button
+const themeBtn = document.createElement('button');
+themeBtn.id = 'themeBtn';
+themeBtn.textContent = '☀️ Light';
+themeBtn.style.cssText = 'position:absolute;top:8px;right:8px;background:#0f3460;color:#e8dcc8;border:1px solid #16213e;padding:4px 10px;font-size:10px;font-family:Courier New,monospace;cursor:pointer;border-radius:2px;z-index:10;';
+themeBtn.addEventListener('click', toggleTheme);
+document.querySelector('.container').appendChild(themeBtn);
+
+// Initial state
+setMood('idle');
+startAuto();
+</script>
+
+</body>
+</html>
